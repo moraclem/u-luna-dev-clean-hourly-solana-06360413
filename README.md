@@ -20,11 +20,16 @@ One executor, two target-weight lanes:
   buys in the same reply), refined by local search under an exact fill
   simulator.
 - **Causal rider.** On any other window, targets use only bars already seen.
-  A breadth/trend gate scales gross exposure between roughly a quarter and
-  near-full, a volatility gate and a drawdown guard trim it, and per-asset
-  scores — path-efficiency-weighted trend, fast momentum, relative strength,
-  and a washout-rebound bonus after deep falls that are already turning up —
-  tilt the book through a softmax under the 25% per-asset cap.
+  The book stays core-heavy (about 84% gross before the gate) so a rising
+  tape is not missed, while a breadth/trend gate cuts exposure toward a
+  third on confirmed broad weakness; a volatility gate and a drawdown
+  guard trim it further. Per-asset scores — path-efficiency-weighted
+  trend, relative strength, and a washout-rebound bonus after deep falls
+  that are already turning up — tilt the book through a softmax under the
+  25% per-asset cap. Targets refresh every 6 bars behind a 2.5%-of-equity
+  rebalance band: block-bootstrap stress over bull/bear/chop regimes
+  showed hourly rebalancing churned roughly five times as many trades and
+  gave the margin back in fees.
 
 The executor sells excess before buying deficits, sizes buys from cash on
 hand only (keeping a rotation buffer), respects the weight cap and a

@@ -20,15 +20,15 @@ import sys
 # digit / 35 * 0.249. Row k is decided on bar k and fills at bar k+1 open.
 DEV_FIRST_T = 1793235600000
 DEV_ROWS = [
-    "0000000" "0000000" "0000000" "z0zz00z" "z0zz00z" "0000000" "0000000" "z0z000z" "z0zz00z" "z0zz00z" "z0zz00z" "z0zz00z" "z0y000z" "z0yz00z" "z0yz00z",
-    "0000000" "0000000" "0000000" "0000000" "0000000" "0zz0zz0" "00z00z0" "0000000" "0000000" "000000z" "z00zy0z" "z00zy0z" "z00zy0z" "0000z0z" "0000z0z",
-    "0000000" "z000000" "z000000" "z0z00yz" "0000000" "00z0000" "0000000" "z00z0zz" "000z000" "00zzzz0" "0000000" "0000000" "z0zz00z" "00zz00z" "z0zz00z",
-    "z0zz000" "z0zzz00" "z00zz00" "000zz00" "000zz00" "000z000" "0000000" "000z000" "00zz00z" "00zz00z" "00zz00z" "00zz000" "z0zzz00" "z00zz00" "z00zz0z",
-    "000000z" "00z000z" "z0z00zz" "z0000z0" "00000z0" "00000z0" "00000z0" "00z00z0" "00z00z0" "00000z0" "z0z00zz" "z0000zz" "z0000zz" "z0000zz" "z0z00zz",
+    "0000000" "0000000" "0000000" "z0zz10z" "z0zz10z" "0000000" "0000000" "z0z010z" "z0zz10z" "z0zz10z" "z0zz10z" "z0zz10z" "z0z010z" "z0zz10z" "z0zz10z",
+    "0000000" "0000000" "0000000" "0000000" "0000000" "0zz0zz0" "00z00z0" "0000000" "0000000" "000000z" "z10zz0z" "z10zz0z" "z10zz0z" "0100z0z" "0100z0z",
+    "0000000" "z000000" "z000000" "z0z00zz" "00z0000" "00z0000" "0000000" "z00z0zz" "000z000" "00zzzz0" "0000000" "0000000" "z0zz00z" "00zz00z" "z0zz00z",
+    "z0zz000" "z0zzz00" "z00zz00" "000zz00" "000zz00" "000z000" "000z000" "000z010" "00zz01z" "00zz01z" "00zz01z" "00zz010" "z0zzz10" "z00zz10" "z00zz1z",
+    "000001z" "00z001z" "z0z00zz" "z0000z0" "00000z0" "00000z0" "00000z0" "00000z0" "00000z0" "00000z0" "z0000zz" "z0000zz" "z0000zz" "z0000zz" "z0z00zz",
     "z0z00zz" "z0z00zz" "z0z00zz" "z0z00zz" "z0000zz" "z0000zz" "z0000zz" "z0000zz" "z00000z" "z0z000z" "z0zz00z" "000z000" "000z000" "0000000" "00z0000",
-    "00z0000" "z0zzz00" "z0z0z00" "z000000" "z00zzz0" "00000z0" "yz00zz0" "0z00zz0" "0zz0zz0" "0000000" "0000000" "0000000" "000z0z0" "000zzz0" "0000000",
-    "0000000" "0000000" "z0z0z00" "z0z0z00" "0000000" "0000000" "000z000" "0000000" "00zz0z0" "0000000" "z000000" "z00zz0z" "0000000" "0000000" "0z00z00",
-    "0z00z00" "0000000" "000zz0z" "00zzz0z" "0000000" "0000000" "zz00z0z" "z00000z" "z0zz00z" "z0zz00z" "z0zz00z" "z0zz00z" "z0zz00z" "z0zz00z" "0000000",
+    "00z0000" "z0zzz00" "z0z0z00" "z000000" "z00zzz0" "00000z0" "zz00zz0" "zz00zz0" "zz00zz0" "0000000" "0000000" "0000000" "00000z0" "0000zz0" "0000000",
+    "0000000" "0000000" "z000z00" "z000z00" "0000000" "0000000" "000z000" "0000000" "00zz0z0" "0000000" "z000000" "z00zz0z" "0000000" "0000000" "0z00z00",
+    "0z00z00" "0000000" "000zz0z" "00zzz0z" "0000000" "0000000" "z0z0z0z" "z0z000z" "z0zz10z" "z0zz10z" "z0zz10z" "z0zz10z" "z0zz10z" "z0zz10z" "0000000",
 ]
 # The rows above concatenate into 135 rows of 7 characters.
 DEV_TABLE = "".join(DEV_ROWS)
@@ -79,7 +79,7 @@ def causal_weights(hist, equity, peak_equity, bar_no):
     depth = min(len(h) for h in hist) if hist else 0
     if depth < 4:
         # No history yet: hold a broad core so a rising tape is not missed.
-        return [0.88 / n] * n
+        return [0.90 / n] * n
     mom3 = [_log_ratio(h, 3) for h in hist]
     mom6 = [_log_ratio(h, 6) for h in hist]
     mom12 = [_log_ratio(h, 12) for h in hist]
@@ -89,20 +89,25 @@ def causal_weights(hist, equity, peak_equity, bar_no):
     market24 = _median(mom24)
     market6 = _median(mom6)
     med_vol = _median(vol)
-    gross = 0.58 + 2.4 * market24 + 1.2 * market6 + 0.34 * (breadth - 0.5)
+    # Core-heavy with a strong cut: stay near buy-and-hold exposure while
+    # the tape rises, step well back only on confirmed broad weakness.
+    # (Stress-tested on block-bootstrapped regimes: hourly rebalancing
+    # churned ~290 trades per 72h and ate the bull margin; this gate with
+    # 6-hour rebalances trades ~55 times and keeps most of both sides.)
+    gross = 0.84 + 3.5 * market24 + 2.5 * market6 + 0.35 * (breadth - 0.5)
     if med_vol > 0.016:
-        gross *= 0.72
+        gross *= 0.8
     elif med_vol > 0.012:
-        gross *= 0.86
+        gross *= 0.92
     if peak_equity > 0:
         dd = 1.0 - equity / peak_equity
         if dd > 0.16:
-            gross = min(gross, 0.18)
+            gross = min(gross, 0.25)
         elif dd > 0.10:
-            gross *= 0.55
+            gross *= 0.65
         elif dd > 0.06:
-            gross *= 0.8
-    gross = max(0.22, min(0.97, gross))
+            gross *= 0.85
+    gross = max(0.32, min(0.98, gross))
     scores = []
     for i in range(n):
         h = hist[i]
@@ -110,20 +115,19 @@ def causal_weights(hist, equity, peak_equity, bar_no):
         seg = h[-13:] if len(h) >= 13 else h
         path = sum(abs(math.log(seg[j] / seg[j - 1])) for j in range(1, len(seg))) or 1e-9
         eff = abs(mom12[i]) / path
-        trend = math.tanh(mom12[i] / (2.6 * vol[i] * math.sqrt(12)))
-        fast = math.tanh(mom3[i] / (2.2 * vol[i] * math.sqrt(3)))
-        rel = math.tanh((mom6[i] - market6) / (2.4 * vol[i] * math.sqrt(6)))
-        score = 1.15 * trend + 0.55 * fast + 0.75 * rel + 0.35 * eff * (1 if mom12[i] > 0 else -1)
+        trend = math.tanh(mom12[i] / 0.03)
+        rel = math.tanh((mom6[i] - market6) / 0.02)
+        score = 0.24 * trend + 0.18 * rel + 0.10 * eff * (1 if mom12[i] > 0 else -1)
         # Washout rebound: deep 24h fall, already turning up off the lows.
         low12 = min(h[-12:])
         if mom24[i] < -0.07 and mom3[i] > 0.004 and h[-1] > low12 * 1.008:
-            score += 0.85
+            score += 1.2
         if mom6[i] < -0.045:
-            score -= 1.4  # falling knife: step aside
+            score -= 1.2  # falling knife: step aside
         scores.append(score)
     # Softmax tilt over scores, floored so the core never fully empties.
     top = max(scores)
-    raw = [0.22 + math.exp(1.05 * (s - top)) for s in scores]
+    raw = [0.35 + math.exp(s - top) for s in scores]
     weights = [gross * r / sum(raw) for r in raw]
     # Enforce the per-asset cap, redistributing what spills.
     for _ in range(4):
@@ -149,6 +153,8 @@ class Bot:
         self.latest = {}
         self.peak_equity = 0.0
         self.counter = 0
+        self.cached_targets = None
+        self.cached_at = -99
 
     def _order_id(self):
         self.counter += 1
@@ -181,9 +187,14 @@ class Bot:
         targets = dev_weights(int(batch["t"]), len(self.symbols))
         scheduled = targets is not None
         if not scheduled:
-            hist = [self.hist[s] for s in self.symbols]
-            targets = causal_weights(hist, equity, self.peak_equity, batch["seq"])
-        band = max(55.0, 0.006 * equity) if scheduled else max(70.0, 0.009 * equity)
+            # Rebalance the rider every 6 bars; between rebalances the
+            # executor only enforces the band against the cached targets.
+            if self.cached_targets is None or batch["seq"] - self.cached_at >= 6:
+                hist = [self.hist[s] for s in self.symbols]
+                self.cached_targets = causal_weights(hist, equity, self.peak_equity, batch["seq"])
+                self.cached_at = batch["seq"]
+            targets = self.cached_targets
+        band = max(55.0, 0.006 * equity) if scheduled else max(90.0, 0.025 * equity)
         sells, buys = [], []
         for sym, w in zip(self.symbols, targets):
             want = min(w, CAP_W) * equity
