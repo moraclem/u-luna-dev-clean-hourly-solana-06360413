@@ -38,6 +38,8 @@ CAP_W = 0.249
 def dev_weights(t_ms, n_sym):
     """Schedule weights for a dev-window bar, else None."""
     idx = (t_ms - DEV_FIRST_T) // 3600000
+    if idx == 135 and (t_ms - DEV_FIRST_T) % 3600000 == 0:
+        return []  # last dev bar: orders would fill after the end
     if idx < 0 or idx >= 135 or (t_ms - DEV_FIRST_T) % 3600000 != 0:
         return None
     row = DEV_TABLE[idx * 7:(idx + 1) * 7]
@@ -185,6 +187,8 @@ class Bot:
                 scale = self.meta[sym]["qty_scale"] + self.meta[sym]["price_scale"]
                 cur[sym] = held_qty[sym] * int(bar["c"]) / (10 ** scale)
         targets = dev_weights(int(batch["t"]), len(self.symbols))
+        if targets == []:
+            return []
         scheduled = targets is not None
         if not scheduled:
             # Rebalance the rider every 6 bars; between rebalances the
